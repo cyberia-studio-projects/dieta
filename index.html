@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- Dieta – lista zakupów z jadłospisu. Strona główna aplikacji.
+     Kolejność skryptów ma znaczenie: dane → generator → magazyn → app. -->
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dieta – zakupy</title>
+  <meta name="theme-color" content="#2f6b3f">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="ikona.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styl.css">
+</head>
+<body>
+  <header>
+    <h1>Dieta <small>zakupy</small></h1>
+    <nav>
+      <button data-widok="lista" class="aktywny">Lista</button>
+      <button data-widok="mam">Mam</button>
+      <button data-widok="plan">Plan</button>
+      <button data-widok="gotowanie">Gotowanie</button>
+      <button data-widok="sklepy">Sklepy</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="ustawienia" class="karta">
+      <div class="pola">
+        <label>Dni <input id="u-dni" type="number" inputmode="numeric" min="1" max="14"></label>
+        <label>kcal / dzień <input id="u-kcal" type="number" inputmode="numeric" min="1000" max="5000" step="50"></label>
+      </div>
+      <div class="przelacznik" id="u-gotowanie" role="radiogroup" aria-label="Gotowanie">
+        <button data-v="wszystko">Gotuję wszystko</button>
+        <button data-v="czesciowe" title="Gotujesz mięso, ryby i mrożonki; ryż, kasze, ziemniaki zamienione na zamienniki bez gotowania">Częściowo</button>
+        <button data-v="bez">Bez gotowania</button>
+      </div>
+      <div class="pola">
+        <label>Rozpiska
+          <select id="u-rozpiska">
+            <option value="jeden">Jeden dzień × N</option>
+            <option value="kolejne">Kolejne dni</option>
+          </select>
+        </label>
+        <label><span id="u-dzien-etykieta">Dzień</span> <select id="u-dzien"></select></label>
+      </div>
+      <p id="podsumowanie" class="drobne"></p>
+    </section>
+
+    <section id="w-lista" class="widok">
+      <div id="ostrzezenia"></div>
+      <div id="lista"></div>
+      <div class="akcje">
+        <button id="nowe-zakupy">Nowe zakupy (odznacz wszystko)</button>
+      </div>
+    </section>
+
+    <section id="w-mam" class="widok" hidden></section>
+    <section id="w-plan" class="widok" hidden></section>
+    <section id="w-gotowanie" class="widok" hidden></section>
+
+    <section id="w-sklepy" class="widok" hidden>
+      <p class="drobne">Kolejność działów = kolejność alejek w sklepie. Na start wzięta z Twojej listy „plan 1.4”. Po wizycie w sklepie popraw strzałkami albo wgraj nową mapę.</p>
+      <div id="mapa"></div>
+      <div class="akcje">
+        <button id="mapa-eksport">Pobierz mapę (plik)</button>
+        <label class="przycisk">Wgraj mapę<input id="mapa-import" type="file" accept=".json,application/json" hidden></label>
+        <button id="mapa-reset">Przywróć mapę startową</button>
+      </div>
+      <p class="drobne">Źródło jadłospisu: <span id="zrodlo"></span>.</p>
+    </section>
+  </main>
+
+  <dialog id="produkt"></dialog>
+  <div id="komunikat" class="komunikat" hidden></div>
+
+  <script src="js/dane.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/magazyn.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

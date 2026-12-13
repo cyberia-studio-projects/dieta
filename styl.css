@@ -1,0 +1,57 @@
+:root { --tlo: #f5f6f2; --karta: #fff; --tekst: #1f2a22; --szary: #66706a; --ziel: #2f6b3f; --jasny: #e3eee2; --uwaga: #fff4d6; --linia: #dde2da; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--tlo); color: var(--tekst); }
+header { position: sticky; top: 0; z-index: 5; background: var(--ziel); color: #fff; padding: .5rem .75rem 0; }
+h1 { margin: 0 0 .4rem; font-size: 1.25rem; } h1 small { font-weight: 400; opacity: .8; }
+nav { display: flex; gap: .25rem; overflow-x: auto; }
+nav button { flex: 1; background: transparent; color: #fff; border: 0; border-bottom: 3px solid transparent; padding: .55rem .4rem; font-size: .95rem; cursor: pointer; }
+nav button.aktywny { border-bottom-color: #b8e07a; font-weight: 600; }
+main { max-width: 720px; margin: 0 auto; padding: .75rem; }
+.karta { background: var(--karta); border: 1px solid var(--linia); border-radius: 12px; padding: .75rem; margin-bottom: .75rem; }
+.karta h2 { margin: 0 0 .5rem; font-size: 1.05rem; }
+.pola { display: flex; gap: .75rem; flex-wrap: wrap; }
+.pola label { flex: 1 1 8rem; display: flex; flex-direction: column; font-size: .85rem; color: var(--szary); gap: .2rem; }
+input[type=number], select { font: inherit; padding: .5rem; border: 1px solid #c5ccc2; border-radius: 8px; background: #fff; color: var(--tekst); width: 100%; }
+.przelacznik { display: flex; margin: .6rem 0; border: 1px solid var(--ziel); border-radius: 8px; overflow: hidden; }
+.przelacznik button { flex: 1; border: 0; background: #fff; color: var(--ziel); padding: .55rem .3rem; font: inherit; font-size: .9rem; cursor: pointer; }
+.przelacznik button + button { border-left: 1px solid var(--ziel); }
+.przelacznik button.aktywny { background: var(--ziel); color: #fff; }
+.drobne { font-size: .82rem; color: var(--szary); margin: .3rem 0; }
+.uwaga { background: var(--uwaga); border-radius: 8px; padding: .5rem .7rem; font-size: .9rem; }
+h2.sklep { font-size: 1.2rem; margin: 1rem 0 .25rem; color: var(--ziel); }
+h2.sklep small { font-weight: 400; color: var(--szary); font-size: .85rem; }
+h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--szary); margin: .8rem 0 .3rem; }
+ul.pozycje { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid var(--linia); border-radius: 10px; }
+.pozycja { display: flex; align-items: center; gap: .25rem; border-top: 1px solid var(--linia); min-height: 3.2rem; }
+.pozycja:first-child { border-top: 0; }
+.znacznik { padding: .7rem .6rem; cursor: pointer; }
+.znacznik input { width: 1.4rem; height: 1.4rem; accent-color: var(--ziel); }
+.opis { flex: 1; text-align: left; background: none; border: 0; font: inherit; color: inherit; padding: .45rem .2rem; cursor: pointer; display: flex; flex-direction: column; }
+.opis .ile { font-size: .88rem; } .opis .ile small { color: var(--szary); }
+.kupione .opis { opacity: .45; text-decoration: line-through; }
+.nie-ma { background: none; border: 1px solid #c5ccc2; border-radius: 6px; color: var(--szary); font-size: .78rem; padding: .3rem .45rem; margin-right: .5rem; cursor: pointer; }
+.w-domu { padding-left: .6rem; }
+details.mam { margin-top: 1rem; } details.mam summary { cursor: pointer; color: var(--szary); padding: .4rem 0; }
+.akcje { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.akcje button, .przycisk { font: inherit; font-size: .9rem; padding: .55rem .8rem; border-radius: 8px; border: 1px solid #c5ccc2; background: #fff; color: var(--tekst); cursor: pointer; }
+button.glowny { background: var(--ziel); color: #fff; border-color: var(--ziel); }
+.posilek { border-top: 1px solid var(--linia); padding: .5rem 0; } .posilek:first-of-type { border-top: 0; }
+.pora { font-weight: 600; margin-bottom: .3rem; } .pora small { font-weight: 400; color: var(--szary); }
+ul.skladniki { list-style: none; padding: 0; margin: 0; }
+ul.skladniki li { display: flex; justify-content: space-between; gap: 1rem; padding: .2rem 0; border-top: 1px dashed var(--linia); font-size: .92rem; }
+ol.dzialy { margin: 0; padding-left: 1.4rem; } ol.dzialy li { padding: .2rem 0; }
+ol.dzialy li span { display: inline-block; min-width: 13rem; }
+ol.dzialy button { font: inherit; width: 2.2rem; padding: .2rem; border: 1px solid #c5ccc2; border-radius: 6px; background: #fff; cursor: pointer; }
+ol.dzialy button:disabled { opacity: .3; }
+dialog { border: 0; border-radius: 14px; padding: 0; width: min(94vw, 520px); }
+dialog::backdrop { background: rgba(0, 0, 0, .35); }
+.szczegoly { padding: 1rem; } .szczegoly h2 { margin-top: 0; font-size: 1.1rem; }
+.szczegoly label { display: flex; flex-direction: column; gap: .2rem; margin: .5rem 0; font-size: .88rem; color: var(--szary); }
+.szczegoly label.wiersz { flex-direction: row; align-items: center; gap: .5rem; color: var(--tekst); }
+.szczegoly ul { padding-left: 1.1rem; font-size: .9rem; }
+.komunikat { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); background: #233; color: #fff; padding: .6rem 1rem; border-radius: 10px; font-size: .9rem; z-index: 10; }
+@media (min-width: 900px) { main { max-width: 860px; } }
+.inw input { width: 4.6rem; font: inherit; padding: .4rem; border: 1px solid #c5ccc2; border-radius: 8px; text-align: right; }
+.inw .jedn { font-size: .8rem; color: var(--szary); width: 1.8rem; }
+.inw.kupione .opis { text-decoration: none; }
+.nie-ma.wlaczony { background: var(--ziel); color: #fff; border-color: var(--ziel); }

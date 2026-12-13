@@ -1,0 +1,11 @@
+{
+  "name": "dieta",
+  "private": true,
+  "description": "Dieta – lista zakupów z jadłospisu. Ten plik służy tylko do automatycznych testów; aplikacja nie potrzebuje instalacji.",
+  "scripts": {
+    "test": "node testy/test-spojnosci.js && node testy/testy.js && node testy/uruchom-testy.js && node testy/e2e.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
