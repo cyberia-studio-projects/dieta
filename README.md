@@ -1,5 +1,7 @@
 # Dieta – zakupy
 
+- **Adres:** https://cyberia-studio-projects.github.io/dieta/
+
 Lista zakupów z jadłospisu (wersja z 17.09.2024), ułożona w kolejności alejek: najpierw Lidl, potem Biedronka.
 
 - **Aplikacja:** `index.html` (działa w przeglądarce na telefonie i komputerze, bez instalacji, także offline w sklepie). Na telefonie: „Dodaj do ekranu głównego”.
