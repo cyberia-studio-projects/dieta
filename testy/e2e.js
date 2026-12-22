@@ -31,7 +31,8 @@ const ok = (w, opis) => { krok++; if (!w) throw new Error(`Krok ${krok}: ${opis}
     await s.waitForSelector('.pozycja');
     ok(await s.inputValue('#u-kcal') === '2500', 'domyślnie 2500 kcal i 5 dni');
     ok((await s.textContent('h2.sklep')).includes('Lidl'), 'lista zaczyna się od Lidla');
-    ok(await s.locator('h2.sklep', { hasText: 'Biedronka' }).count() === 1, 'jest sekcja Biedronka');
+    ok(await s.locator('h2.sklep', { hasText: 'Biedronka' }).count() === 0, 'domyślnie wszystko w Lidlu, bez Biedronki');
+    ok(await s.textContent('#lista h3') === 'Puszki i słoiki', 'trasa zaczyna się jak w „plan 1.4”');
 
     const kurczak = () => s.locator('.pozycja[data-id="kurczak"] .ile b').textContent();
     const przed = await kurczak();
@@ -63,16 +64,25 @@ const ok = (w, opis) => { krok++; if (!w) throw new Error(`Krok ${krok}: ${opis}
     ok(await s.locator('#w-gotowanie .karta').count() >= 3, 'zakładka Gotowanie pokazuje posiłki');
 
     await s.click('nav button[data-widok="sklepy"]');
-    const pierwszy = await s.textContent('#mapa .karta >> nth=0 >> ol li >> nth=0 >> span');
-    await s.click('#mapa .karta >> nth=0 >> ol li >> nth=0 >> button[data-kier="1"]');
-    const drugi = await s.textContent('#mapa .karta >> nth=0 >> ol li >> nth=1 >> span');
-    ok(pierwszy === drugi, 'strzałka przesuwa dział w mapie');
+    const alejka = n => s.locator('#mapa .karta').nth(0).locator('ol.dzialy > li').nth(n);
+    const pierwszy = await alejka(0).locator('summary span').textContent();
+    await alejka(0).locator('summary button[data-kier="1"]').click();
+    ok(await alejka(1).locator('summary span').textContent() === pierwszy, 'strzałka przesuwa alejkę w mapie');
+    await alejka(1).locator('summary span').click();
+    const prod = await alejka(1).locator('ol.produkty li span').nth(0).textContent();
+    await alejka(1).locator('ol.produkty li').nth(0).locator('button[data-kier="1"]').click();
+    ok(await alejka(1).locator('ol.produkty li span').nth(1).textContent() === prod, 'strzałka przesuwa produkt w alejce');
 
-    const mapa = { wersja: 1, sklepy: [{ id: 'lidl', nazwa: 'Lidl Nowy', dzialy: ['nabial', 'warzywa'] }, { id: 'biedronka', nazwa: 'Biedronka', dzialy: ['warzywa'] }] };
+    const mapa = { wersja: 2, sklepy: [{ id: 'lidl', nazwa: 'Lidl Nowy', alejki: [{ nazwa: 'Nabiał', produkty: ['jogurt', 'skyr'] }, { nazwa: 'Warzywa', produkty: ['cebula'] }] }, { id: 'biedronka', nazwa: 'Biedronka', alejki: [] }] };
     await s.setInputFiles('#mapa-import', { name: 'mapa.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(mapa)) });
     await s.waitForSelector('#mapa h2:has-text("Lidl Nowy")');
-    const dzialy = await s.$$eval('#mapa .karta:first-child ol li span', l => l.map(x => x.textContent));
-    ok(dzialy[0] === 'Nabiał' && dzialy.length > 2, 'wgrana mapa: nowa kolejność, brakujące działy dopisane na końcu');
+    const alejki = await s.$$eval('#mapa .karta:first-child ol.dzialy > li summary span', l => l.map(x => x.textContent));
+    ok(alejki[0] === 'Nabiał' && alejki.length === 2, 'wgrana mapa: nowa kolejność alejek');
+    await s.click('nav button[data-widok="lista"]');
+    const naLiscie = await s.$$eval('#lista h3', l => l.map(x => x.textContent));
+    ok(naLiscie[0] === 'Nabiał' && naLiscie.includes('Pozostałe'), 'lista według wgranej mapy, reszta w „Pozostałe”');
+    await s.click('nav button[data-widok="sklepy"]');
+    await s.click('#mapa-reset');
 
     await s.setInputFiles('#mapa-import', { name: 'zla.json', mimeType: 'application/json', buffer: Buffer.from('{zle') });
     await s.waitForSelector('#komunikat:not([hidden])');

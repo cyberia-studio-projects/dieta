@@ -16,7 +16,8 @@
     for (const p of D.POSILKI) for (const s of p.skladniki) ok(D.PRODUKTY[s.produkt], `${p.id}: brak ${s.produkt}`);
     for (const [id, p] of Object.entries(D.PRODUKTY)) {
       ok(D.DZIALY[p.dzial], `${id}: nieznany dział`);
-      for (const s of D.MAPA.sklepy) ok(s.dzialy.includes(p.dzial), `${s.id} nie ma działu ${p.dzial}`);
+      ok(p.sklep === 'lidl', `${id}: domyślnie Lidl`);
+      for (const s of D.MAPA.sklepy) ok(s.alejki.filter(a => a.produkty.includes(id)).length === 1, `${s.id}: ${id} w mapie dokładnie raz`);
     }
   });
 
@@ -87,8 +88,8 @@
     ok(poz(z, 'cebula').ilosc === poz(bez, 'cebula').ilosc - 3, 'cebula');
     ok(poz(z, 'oliwa').wDomu && poz(z, 'kurczak').wDomu, 'mam wszystko');
     ok(poz(bez, 'kumin') ? poz(bez, 'kumin').wDomu : true, 'przyprawy domyślnie w domu');
-    const sklepy = G.naSklepy(z.pozycje, D.MAPA, D.DZIALY);
-    ok(!sklepy.sklepy.some(s => s.dzialy.some(d => d.poz.some(p => p.id === 'oliwa'))), 'oliwy nie ma na liście');
+    const sklepy = G.naSklepy(z.pozycje, D.MAPA);
+    ok(!sklepy.sklepy.some(s => s.alejki.some(a => a.poz.some(p => p.id === 'oliwa'))), 'oliwy nie ma na liście');
   });
 
   test('kaloryczność skaluje porcje', () => {
@@ -121,15 +122,27 @@
     ok(poz(w, 'passata').ilosc === 1);
   });
 
-  test('sklepy: kolejność alejek, „nie ma” przenosi do Biedronki, stałe przypisanie', () => {
-    const w = G.generuj(D, U({ dni: 5, rozpiska: 'jeden' }));
-    const r = G.naSklepy(w.pozycje, D.MAPA, D.DZIALY, { pomidor: 'biedronka' }, { kurczak: true });
-    const lidl = r.sklepy[0], bied = r.sklepy[1];
-    const kol = lidl.dzialy.map(d => D.MAPA.sklepy[0].dzialy.indexOf(d.id));
-    ok(kol.every((x, i) => i === 0 || x > kol[i - 1]), 'kolejność działów');
-    const wB = id => bied.dzialy.some(d => d.poz.some(p => p.id === id));
-    ok(wB('kurczak') && wB('pomidor') && wB('oliwa'), 'w Biedronce');
-    ok(bied.dzialy.flatMap(d => d.poz).find(p => p.id === 'kurczak').przeniesiony, 'oznaczony jako przeniesiony');
+  test('sklepy: wszystko w Lidlu w kolejności z „plan 1.4”, Biedronka tylko przez „nie ma” albo na stałe', () => {
+    const w = G.generuj(D, U({ dni: 7, rozpiska: 'kolejne' }));
+    const r = G.naSklepy(w.pozycje, D.MAPA);
+    ok(r.sklepy[1].alejki.length === 0, 'Biedronka pusta bez „nie ma”');
+    const lidl = r.sklepy[0].alejki;
+    ok(lidl[0].nazwa === 'Puszki i słoiki' && lidl[1].nazwa === 'Warzywa i owoce', 'kolejność alejek');
+    const warzywa = lidl[1].poz.map(p => p.id);
+    ok(warzywa.indexOf('banan') < warzywa.indexOf('pomidor') && warzywa.indexOf('pomidor') < warzywa.indexOf('cebula') && warzywa.indexOf('cebula') < warzywa.indexOf('ziemniaki'), 'kolejność produktów w alejce: ' + warzywa.join());
+    ok(lidl[lidl.length - 1].poz.some(p => p.id === 'oliwa'), 'oliwa (dawna „Biedra”) na końcu trasy po Lidlu');
+    const r2 = G.naSklepy(w.pozycje, D.MAPA, { pomidor: 'biedronka' }, { kurczak: true });
+    const wB = id => r2.sklepy[1].alejki.some(a => a.poz.some(p => p.id === id));
+    ok(wB('kurczak') && wB('pomidor') && !wB('oliwa'), 'w Biedronce tylko „nie ma” i stałe przypisanie');
+    ok(r2.sklepy[1].alejki.flatMap(a => a.poz).find(p => p.id === 'kurczak').przeniesiony, 'oznaczony jako przeniesiony');
+  });
+
+  test('mapa bez jakiegoś produktu: produkt ląduje w „Pozostałe” na końcu', () => {
+    const w = G.generuj(D, U({ dni: 1, rozpiska: 'jeden' }));
+    const mapa = { wersja: 2, sklepy: [{ id: 'lidl', nazwa: 'Lidl', alejki: [{ nazwa: 'Nabiał', produkty: ['jogurt'] }] }] };
+    const r = G.naSklepy(w.pozycje, mapa);
+    ok(r.sklepy[0].alejki[0].nazwa === 'Nabiał' && r.sklepy[0].alejki[1].nazwa === 'Pozostałe', 'Pozostałe');
+    ok(r.sklepy[0].alejki.flatMap(a => a.poz).length === w.pozycje.filter(p => !p.wDomu).length, 'nic nie zginęło');
   });
 
   test('magazyn: śmieci → ustawienia domyślne, wartości przycięte', () => {
@@ -140,6 +153,7 @@
     const st = M.napraw({ mam: { oliwa: true, sol: false }, zapasy: { cebula: '200', zle: -5, x: 'abc' } });
     ok(st.zapasy.oliwa === 'wszystko' && st.zapasy.sol === 0 && st.zapasy.cebula === 200 && !('zle' in st.zapasy) && !('x' in st.zapasy), 'zapasy');
     ok(M.poprawnaMapa(D.MAPA));
+    ok(!M.poprawnaMapa({ wersja: 1, sklepy: [{ id: 'lidl', nazwa: 'Lidl', dzialy: ['nabial'] }] }), 'stara mapa odrzucona');
   });
 
   const zle = wyniki.filter(w => !w.ok);

@@ -167,27 +167,31 @@
     return Math.round(g) + ' g';
   }
 
-  /* Lista podzielona na sklepy w kolejności alejek (pozycje „masz w domu” pomijamy).
-     sklepProduktu – Twoje stałe przypisania ({ produkt: 'biedronka' }),
-     nieMa – produkty oznaczone „nie ma” w pierwszym sklepie na tych zakupach. */
-  function naSklepy(pozycje, mapa, dzialy, sklepProduktu, nieMa) {
+  /* Lista podzielona na sklepy, w kolejności alejek i produktów z mapy (pozycje „masz w domu” pomijamy).
+     Domyślnie wszystko w pierwszym sklepie (Lidl). sklepProduktu – Twoje stałe przypisania
+     ({ produkt: 'biedronka' }), nieMa – produkty oznaczone „nie ma” w pierwszym sklepie na tych zakupach. */
+  function naSklepy(pozycje, mapa, sklepProduktu, nieMa) {
     sklepProduktu = sklepProduktu || {}; nieMa = nieMa || {};
     const pierwszy = mapa.sklepy[0].id, drugi = mapa.sklepy[1] && mapa.sklepy[1].id;
-    const sklepy = mapa.sklepy.map(s => ({ id: s.id, nazwa: s.nazwa, dzialy: [] }));
+    const sklepy = mapa.sklepy.map(s => ({ id: s.id, nazwa: s.nazwa, alejki: s.alejki.map((a, i) => ({ nazwa: a.nazwa, kol: i, produkty: a.produkty, poz: [] })) }));
     for (const p of pozycje) {
       if (p.wDomu) continue;
-      const domyslny = sklepProduktu[p.id] || p.sklep;
-      let sklep = domyslny;
-      if (sklep === pierwszy && nieMa[p.id] && drugi) sklep = drugi;
-      const s = sklepy.find(x => x.id === sklep) || sklepy[0];
-      const kolejnosc = mapa.sklepy.find(x => x.id === s.id).dzialy;
-      let d = s.dzialy.find(x => x.id === p.dzial);
-      if (!d) { d = { id: p.dzial, nazwa: dzialy[p.dzial] || p.dzial, poz: [], kol: kolejnosc.indexOf(p.dzial) < 0 ? 999 : kolejnosc.indexOf(p.dzial) }; s.dzialy.push(d); }
-      d.poz.push(Object.assign({}, p, { przeniesiony: sklep !== domyslny }));
+      const domyslny = mapa.sklepy.some(s => s.id === sklepProduktu[p.id]) ? sklepProduktu[p.id] : pierwszy;
+      const sklep = domyslny === pierwszy && nieMa[p.id] && drugi ? drugi : domyslny;
+      const s = sklepy.find(x => x.id === sklep);
+      let a = s.alejki.find(x => x.produkty.includes(p.id));
+      if (!a) {
+        a = s.alejki.find(x => x.pozostale);
+        if (!a) { a = { nazwa: 'Pozostałe', kol: 999, produkty: [], poz: [], pozostale: true }; s.alejki.push(a); }
+      }
+      a.poz.push(Object.assign({}, p, { przeniesiony: sklep !== domyslny }));
     }
     for (const s of sklepy) {
-      s.dzialy.sort((a, b) => a.kol - b.kol);
-      for (const d of s.dzialy) d.poz.sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl'));
+      s.alejki = s.alejki.filter(a => a.poz.length);
+      for (const a of s.alejki) {
+        const idx = id => { const i = a.produkty.indexOf(id); return i < 0 ? 999 : i; };
+        a.poz.sort((x, y) => idx(x.id) - idx(y.id) || x.nazwa.localeCompare(y.nazwa, 'pl'));
+      }
     }
     return { sklepy };
   }

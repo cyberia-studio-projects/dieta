@@ -49,9 +49,12 @@
 
   function ogranicz(x, min, max, dom) { return Number.isFinite(x) ? Math.min(max, Math.max(min, x)) : dom; }
 
+  /* Mapa (wersja 2): { wersja: 2, sklepy: [{ id, nazwa, alejki: [{ nazwa, produkty: [id…] }] }] }.
+     Starsza mapa (wersja 1, same działy) jest pomijana – wraca mapa startowa. */
   function poprawnaMapa(m) {
-    return !!m && Array.isArray(m.sklepy) && m.sklepy.length >= 1 &&
-      m.sklepy.every(s => s && typeof s.id === 'string' && typeof s.nazwa === 'string' && Array.isArray(s.dzialy) && s.dzialy.every(d => typeof d === 'string'));
+    return !!m && m.wersja === 2 && Array.isArray(m.sklepy) && m.sklepy.length >= 1 && m.sklepy.length <= 5 &&
+      m.sklepy.every(s => s && typeof s.id === 'string' && typeof s.nazwa === 'string' && Array.isArray(s.alejki) &&
+        s.alejki.every(a => a && typeof a.nazwa === 'string' && Array.isArray(a.produkty) && a.produkty.every(p => typeof p === 'string')));
   }
 
   function wczytaj() {

@@ -9,7 +9,7 @@ Lista zakupów z jadłospisu (wersja z 17.09.2024), ułożona w kolejności alej
 - **Ekonomia:** ilości z wszystkich dni są sumowane i zaokrąglane do całych sztuk / opakowań (mała nadwyżka do 15% nie wymusza kolejnego opakowania). Przy pozycji widać, ile zostanie.
 - **Mam (inwentaryzacja):** przed sklepem wpisujesz, co już masz – lista to odejmuje.
 - **Gotowanie:** co ugotować raz na wszystkie dni (mięso i ryby, potem mrożonki, potem reszta) i co idzie do jednego pudełka.
-- **Mapa sklepów:** zakładka Sklepy – kolejność działów, strzałki, pobranie i wgranie pliku `mapa-sklepow.json`.
+- **Mapa sklepów:** zakładka Sklepy – kolejność alejek i produktów (strzałki), pobranie i wgranie pliku `mapa-sklepow.json`. Wszystko domyślnie w Lidlu; „nie ma” przenosi produkt do Biedronki.
 - **Testy:** otwórz `testy/testy.html` w przeglądarce albo `npm test`. Na GitHubie testy uruchamiają się same przy każdej zmianie, a strona publikuje się tylko wtedy, gdy przejdą.
 - **Postęp i decyzje:** `POSTEP.md`.
 

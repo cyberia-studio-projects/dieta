@@ -1,6 +1,6 @@
 /* app.js – interfejs: ustawienia, lista zakupów, plan, gotowanie, mapa sklepów. */
 (function () {
-  const WERSJA_APLIKACJI = 'dieta-v1';
+  const WERSJA_APLIKACJI = 'dieta-v2';
   const D = window.DANE, G = window.Generator, M = window.Magazyn;
   let stan = M.wczytaj();
   let wynik = null;
@@ -51,17 +51,17 @@
 
   // ---------- Lista ----------
   function rysujListe() {
-    const { sklepy } = G.naSklepy(wynik.pozycje, mapa(), D.DZIALY, stan.sklepProduktu, stan.nieMa);
+    const { sklepy } = G.naSklepy(wynik.pozycje, mapa(), stan.sklepProduktu, stan.nieMa);
     const pierwszy = mapa().sklepy[0].id;
     let html = '';
     for (const s of sklepy) {
-      const wszystkie = s.dzialy.flatMap(d => d.poz);
+      const wszystkie = s.alejki.flatMap(a => a.poz);
       if (!wszystkie.length) continue;
       const zrobione = wszystkie.filter(p => stan.kupione[p.id]).length;
       html += `<h2 class="sklep">${esc(s.nazwa)} <small>${zrobione}/${wszystkie.length}</small></h2>`;
-      for (const d of s.dzialy) {
-        html += `<h3>${esc(d.nazwa)}</h3><ul class="pozycje">`;
-        for (const p of d.poz) html += pozycjaHtml(p, s.id === pierwszy);
+      for (const a of s.alejki) {
+        html += `<h3>${esc(a.nazwa)}</h3><ul class="pozycje">`;
+        for (const p of a.poz) html += pozycjaHtml(p, s.id === pierwszy);
         html += '</ul>';
       }
     }
@@ -111,7 +111,7 @@
     const baza = produkty()[id];
     const dlg = $('#produkt');
     const sklepy = mapa().sklepy;
-    const sklepTeraz = stan.sklepProduktu[id] || baza.sklep;
+    const sklepTeraz = stan.sklepProduktu[id] || sklepy[0].id;
     dlg.innerHTML = `<form method="dialog" class="szczegoly">
       <h2>${esc(baza.nazwa)}</h2>
       <p><b>${esc(p.opis)}</b> – ${esc(p.potrzeba)} na ${stan.ustawienia.dni} dni.</p>
@@ -121,7 +121,7 @@
       ${baza.szt ? `<label>Waga 1 sztuki (g) <input name="szt" type="number" min="1" value="${baza.szt}"></label>`
         : baza.opak ? `<label>Opakowanie (g) <input name="opak" type="number" min="1" value="${baza.opak}"></label>`
         : '<p class="drobne">Kupujesz na wagę.</p>'}
-      <label>Sklep <select name="sklep">${sklepy.map(s => `<option value="${esc(s.id)}"${s.id === sklepTeraz ? ' selected' : ''}>${esc(s.nazwa)}</option>`).join('')}</select></label>
+      <label>Sklep (na stałe) <select name="sklep">${sklepy.map(s => `<option value="${esc(s.id)}"${s.id === sklepTeraz ? ' selected' : ''}>${esc(s.nazwa)}</option>`).join('')}</select></label>
       <div class="akcje"><button value="zapisz" class="glowny">Zapisz</button><button value="anuluj">Anuluj</button></div>
     </form>`;
     dlg.onclose = () => {
@@ -131,7 +131,7 @@
       if (f.szt && +f.szt.value > 0) z.szt = +f.szt.value;
       if (f.opak && +f.opak.value > 0) z.opak = +f.opak.value;
       stan.produktyZmiany[id] = z;
-      if (f.sklep.value === D.PRODUKTY[id].sklep) delete stan.sklepProduktu[id]; else stan.sklepProduktu[id] = f.sklep.value;
+      if (f.sklep.value === sklepy[0].id) delete stan.sklepProduktu[id]; else stan.sklepProduktu[id] = f.sklep.value;
       delete stan.nieMa[id];
       zapisz(); odswiez();
     };
@@ -141,13 +141,12 @@
   // ---------- Inwentaryzacja („Mam w domu”) ----------
   function rysujInwentaryzacje() {
     const P = produkty();
-    const grupy = {};
-    for (const p of wynik.pozycje) (grupy[p.dzial] || (grupy[p.dzial] = [])).push(p);
-    const kolejnosc = Object.keys(D.DZIALY).filter(d => grupy[d]);
+    // Ta sama kolejność co trasa po pierwszym sklepie (wszystkie produkty, także te „w domu”).
+    const { sklepy } = G.naSklepy(wynik.pozycje.map(p => Object.assign({}, p, { wDomu: false })), { sklepy: [mapa().sklepy[0]] });
     let html = `<p class="drobne">Przed wyjściem do sklepu: wpisz, ile już masz, albo kliknij „mam”. Lista zakupów od razu odejmie to, co masz.</p>`;
-    for (const d of kolejnosc) {
-      html += `<h3>${esc(D.DZIALY[d])}</h3><ul class="pozycje">`;
-      for (const p of grupy[d].sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl'))) {
+    for (const a of sklepy[0].alejki) {
+      html += `<h3>${esc(a.nazwa)}</h3><ul class="pozycje">`;
+      for (const p of a.poz) {
         const baza = P[p.id];
         const z = stan.zapasy[p.id];
         const wszystko = z === 'wszystko' || (z === undefined && baza.spizarnia);
@@ -217,21 +216,31 @@
   // ---------- Mapa sklepów ----------
   function rysujMape() {
     const m = mapa();
+    const nazwa = id => (D.PRODUKTY[id] ? D.PRODUKTY[id].nazwa : id);
+    const strzalki = (dane, i, ile) => `<button ${dane} data-kier="-1" ${i === 0 ? 'disabled' : ''} aria-label="wyżej">↑</button><button ${dane} data-kier="1" ${i === ile - 1 ? 'disabled' : ''} aria-label="niżej">↓</button>`;
     $('#mapa').innerHTML = m.sklepy.map((s, si) => `<div class="karta"><h2>${si + 1}. ${esc(s.nazwa)}</h2><ol class="dzialy">${
-      s.dzialy.map((d, di) => `<li><span>${esc(D.DZIALY[d] || d)}</span>
-        <button data-sklep="${si}" data-dzial="${di}" data-kier="-1" ${di === 0 ? 'disabled' : ''} aria-label="wyżej">↑</button>
-        <button data-sklep="${si}" data-dzial="${di}" data-kier="1" ${di === s.dzialy.length - 1 ? 'disabled' : ''} aria-label="niżej">↓</button></li>`).join('')
+      s.alejki.map((a, ai) => `<li><details><summary><span>${esc(a.nazwa)}</span> ${strzalki(`data-sklep="${si}" data-alejka="${ai}"`, ai, s.alejki.length)}</summary>
+        <ol class="produkty">${a.produkty.map((p, pi) => `<li><span>${esc(nazwa(p))}</span> ${strzalki(`data-sklep="${si}" data-alejka="${ai}" data-produkt="${pi}"`, pi, a.produkty.length)}</li>`).join('')}</ol>
+      </details></li>`).join('')
     }</ol></div>`).join('');
     $('#zrodlo').textContent = D.ZRODLO;
   }
 
-  function przesunDzial(si, di, kier) {
+  // Przesuwa alejkę albo produkt w alejce. Mapa startowa jest kopiowana przed pierwszą zmianą.
+  function przesun(b) {
     const m = JSON.parse(JSON.stringify(mapa()));
-    const dz = m.sklepy[si].dzialy;
-    const cel = di + kier;
-    if (cel < 0 || cel >= dz.length) return;
-    [dz[di], dz[cel]] = [dz[cel], dz[di]];
+    const s = m.sklepy[+b.dataset.sklep];
+    const lista = b.dataset.produkt !== undefined ? s.alejki[+b.dataset.alejka].produkty : s.alejki;
+    const i = b.dataset.produkt !== undefined ? +b.dataset.produkt : +b.dataset.alejka;
+    const cel = i + +b.dataset.kier;
+    if (cel < 0 || cel >= lista.length) return;
+    [lista[i], lista[cel]] = [lista[cel], lista[i]];
     stan.mapa = m; zapisz(); odswiez();
+    // Zostaw rozwiniętą alejkę, w której przesuwasz produkty.
+    if (b.dataset.produkt !== undefined) {
+      const d = document.querySelectorAll(`#mapa .karta`)[+b.dataset.sklep].querySelectorAll(':scope > ol > li > details')[+b.dataset.alejka];
+      if (d) d.open = true;
+    }
   }
 
   function eksportMapy() {
@@ -249,8 +258,7 @@
       let m;
       try { m = JSON.parse(r.result); } catch { return pokaz('To nie jest plik mapy (zły JSON).'); }
       if (!M.poprawnaMapa(m)) return pokaz('Plik nie wygląda na mapę sklepów.');
-      // Działy, których mapa nie zna, dopisujemy na końcu – żaden produkt nie zginie z listy.
-      for (const s of m.sklepy) for (const d of Object.keys(D.DZIALY)) if (!s.dzialy.includes(d)) s.dzialy.push(d);
+      // Produkty, których mapa nie zna, i tak są na liście – w „Pozostałe” na końcu sklepu.
       stan.mapa = m; zapisz(); odswiez(); pokaz('Wgrano nową mapę sklepów.');
     };
     r.readAsText(plik);
@@ -322,7 +330,7 @@
     });
     $('#w-plan').addEventListener('click', e => { if (e.target.id === 'plan-reset') { stan.ustawienia.zamiany = {}; zapisz(); odswiez(); } });
 
-    $('#mapa').addEventListener('click', e => { const b = e.target.closest('button[data-kier]'); if (b) przesunDzial(+b.dataset.sklep, +b.dataset.dzial, +b.dataset.kier); });
+    $('#mapa').addEventListener('click', e => { const b = e.target.closest('button[data-kier]'); if (b) { e.preventDefault(); przesun(b); } });
     $('#mapa-eksport').addEventListener('click', eksportMapy);
     $('#mapa-import').addEventListener('change', e => { if (e.target.files[0]) importMapy(e.target.files[0]); e.target.value = ''; });
     $('#mapa-reset').addEventListener('click', () => { stan.mapa = null; zapisz(); odswiez(); pokaz('Przywrócono mapę startową.'); });

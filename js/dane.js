@@ -4,8 +4,8 @@
    w aplikacji (kliknij produkt na liście), a zmiany zapisują się w przeglądarce.
 
    Produkt:
-     nazwa, dzial (id działu sklepu), sklep ('lidl' albo 'biedronka' – gdzie
-     kupujesz domyślnie), opak (gramy w opakowaniu; null = kupujesz na wagę),
+     nazwa, dzial (rodzaj produktu – do grupowania w zakładce Mam), sklep (gdzie
+     kupujesz domyślnie – wszystko w Lidlu, Biedronka tylko gdy czegoś nie ma), opak (gramy w opakowaniu; null = kupujesz na wagę),
      opakNazwa (jak nazywać opakowanie), szt (waga jednej sztuki – liczymy
      wtedy sztuki), spizarnia (true = zwykle masz w domu, np. sól),
      jedno (true = zawsze 1 sztuka na zakupy, np. pęczek ziół – starcza na kilka dni),
@@ -43,10 +43,10 @@
     pomPuszka:  P('Pomidory krojone z puszki', 'puszki', 'lidl', { opak: 400, opakNazwa: 'puszka' }),
     kukurydza:  P('Kukurydza konserwowa', 'puszki', 'lidl', { opak: 70, opakNazwa: 'mała puszka' }),
     suszPom:    P('Suszone pomidory w oleju', 'puszki', 'lidl', { opak: 280, opakNazwa: 'słoik' }),
-    oliwki:     P('Oliwki zielone', 'puszki', 'biedronka', { opak: 150, opakNazwa: 'słoik' }),
-    soczZiel:   P('Soczewica zielona (konserwowa)', 'puszki', 'biedronka', { opak: 400, opakNazwa: 'słoik' }),
-    ciecierzyca:P('Ciecierzyca w zalewie', 'puszki', 'biedronka', { opak: 400, opakNazwa: 'słoik' }),
-    pesto:      P('Pesto zielone z bazylii', 'puszki', 'biedronka', { opak: 190, opakNazwa: 'słoik' }),
+    oliwki:     P('Oliwki zielone', 'puszki', 'lidl', { opak: 150, opakNazwa: 'słoik' }),
+    soczZiel:   P('Soczewica zielona (konserwowa)', 'puszki', 'lidl', { opak: 400, opakNazwa: 'słoik' }),
+    ciecierzyca:P('Ciecierzyca w zalewie', 'puszki', 'lidl', { opak: 400, opakNazwa: 'słoik' }),
+    pesto:      P('Pesto zielone z bazylii', 'puszki', 'lidl', { opak: 190, opakNazwa: 'słoik' }),
     mleczkoKok: P('Mleczko kokosowe light', 'puszki', 'lidl', { opak: 400, opakNazwa: 'puszka' }),
     // Inne / słodkie
     kremBalsam: P('Krem z octu balsamicznego', 'inne', 'lidl', { opak: 250, opakNazwa: 'butelka' }),
@@ -55,10 +55,10 @@
     // Płatki, kasze, ryż
     platkiOws:  P('Płatki owsiane (górskie)', 'zbozowe', 'lidl', { opak: 500, opakNazwa: 'opak.' }),
     platkiJagl: P('Płatki jaglane', 'zbozowe', 'lidl', { opak: 400, opakNazwa: 'opak.', gotuj: 'inne' }),
-    ryz:        P('Ryż basmati', 'zbozowe', 'biedronka', { opak: 400, opakNazwa: 'opak.', gotuj: 'inne' }),
-    kaszaGryc:  P('Kasza gryczana', 'zbozowe', 'biedronka', { opak: 400, opakNazwa: 'opak.', gotuj: 'inne' }),
-    komosa:     P('Komosa ryżowa (quinoa)', 'zbozowe', 'biedronka', { opak: 400, opakNazwa: 'opak.', gotuj: 'inne' }),
-    soczCzerw:  P('Soczewica czerwona (sucha)', 'zbozowe', 'biedronka', { opak: 400, opakNazwa: 'opak.', gotuj: 'inne' }),
+    ryz:        P('Ryż basmati', 'zbozowe', 'lidl', { opak: 400, opakNazwa: 'opak.', gotuj: 'inne' }),
+    kaszaGryc:  P('Kasza gryczana', 'zbozowe', 'lidl', { opak: 400, opakNazwa: 'opak.', gotuj: 'inne' }),
+    komosa:     P('Komosa ryżowa (quinoa)', 'zbozowe', 'lidl', { opak: 400, opakNazwa: 'opak.', gotuj: 'inne' }),
+    soczCzerw:  P('Soczewica czerwona (sucha)', 'zbozowe', 'lidl', { opak: 400, opakNazwa: 'opak.', gotuj: 'inne' }),
     // Pieczywo
     chrupkie:   P('Pieczywo chrupkie żytnie Crispy pomidor-bazylia (Melvit)', 'pieczywo', 'lidl', { opak: 130, opakNazwa: 'opak.' }),
     // Mięso, ryby
@@ -84,13 +84,13 @@
     makaronCiec:P('Makaron spaghetti z ciecierzycy (Go Vege)', 'makarony', 'lidl', { opak: 250, opakNazwa: 'opak.', gotuj: 'inne' }),
     makaronPeln:P('Makaron pełnoziarnisty', 'makarony', 'lidl', { opak: 500, opakNazwa: 'opak.', gotuj: 'inne' }),
     // Orzechy i nasiona
-    orzWloskie: P('Orzechy włoskie', 'bakalie', 'biedronka', { opak: 200, opakNazwa: 'opak.' }),
-    nerkowce:   P('Orzechy nerkowca (bez soli)', 'bakalie', 'biedronka', { opak: 200, opakNazwa: 'opak.' }),
-    slonecznik: P('Słonecznik łuskany', 'bakalie', 'biedronka', { opak: 200, opakNazwa: 'opak.' }),
-    dynia:      P('Pestki dyni', 'bakalie', 'biedronka', { opak: 200, opakNazwa: 'opak.' }),
-    chia:       P('Nasiona chia', 'bakalie', 'biedronka', { opak: 200, opakNazwa: 'opak.' }),
+    orzWloskie: P('Orzechy włoskie', 'bakalie', 'lidl', { opak: 200, opakNazwa: 'opak.' }),
+    nerkowce:   P('Orzechy nerkowca (bez soli)', 'bakalie', 'lidl', { opak: 200, opakNazwa: 'opak.' }),
+    slonecznik: P('Słonecznik łuskany', 'bakalie', 'lidl', { opak: 200, opakNazwa: 'opak.' }),
+    dynia:      P('Pestki dyni', 'bakalie', 'lidl', { opak: 200, opakNazwa: 'opak.' }),
+    chia:       P('Nasiona chia', 'bakalie', 'lidl', { opak: 200, opakNazwa: 'opak.' }),
     // Tłuszcze
-    oliwa:      P('Oliwa z oliwek', 'tluszcze', 'biedronka', { opak: 460, opakNazwa: 'butelka 0,5 l' }),
+    oliwa:      P('Oliwa z oliwek', 'tluszcze', 'lidl', { opak: 460, opakNazwa: 'butelka 0,5 l' }),
     // Przyprawy – zwykle w domu
     sol:        P('Sól', 'przyprawy', 'lidl', { spizarnia: true }),
     pieprz:     P('Pieprz czarny', 'przyprawy', 'lidl', { spizarnia: true }),
@@ -106,13 +106,30 @@
     tluszcze: 'Oliwa', przyprawy: 'Przyprawy',
   };
 
-  /* Mapa sklepów: kolejność działów = kolejność alejek. Na start wzięta
-     z Twojej listy „Na 7 dni, plan 1.4” (Zakupy Dieta 2024.md). */
+  /* Mapa sklepów: kolejność alejek i kolejność produktów w alejce = kolejność,
+     w jakiej chodzisz po sklepie. Na start wzięta z Twojej listy „Na 7 dni, plan 1.4”
+     (Zakupy Dieta 2024.md). Rzeczy, które tam były w sekcji „Biedra”, są na końcu
+     trasy po Lidlu – do Biedronki idą tylko te, przy których klikniesz „nie ma”.
+     Produkt, którego mapa nie zna, trafia na koniec do „Pozostałe”. */
+  const ALEJKI = [
+    { nazwa: 'Puszki i słoiki', produkty: ['suszPom', 'kukurydza', 'marchGroszek', 'passata', 'pomPuszka'] },
+    { nazwa: 'Warzywa i owoce', produkty: ['banan', 'chili', 'pomidor', 'papryka', 'ogorek', 'marchew', 'imbir', 'cebula', 'ziemniaki', 'pietruszka', 'szczypiorek', 'koper', 'bazylia', 'kolendra', 'mieta', 'cytryna', 'jablko'] },
+    { nazwa: 'Inne', produkty: ['kremBalsam', 'czekolada', 'miod'] },
+    { nazwa: 'Płatki', produkty: ['platkiOws', 'platkiJagl'] },
+    { nazwa: 'Pieczywo', produkty: ['chrupkie'] },
+    { nazwa: 'Sałaty, mięso, ryby, nabiał', produkty: ['mixSalat', 'szpinak', 'kurczak', 'indykMiel', 'dorsz', 'mozzarella', 'feta', 'skyr', 'serekWiejski', 'twarog', 'jogurt'] },
+    { nazwa: 'Mrożone', produkty: ['fasolka', 'trio', 'brokul', 'maliny', 'borowki'] },
+    { nazwa: 'Napoje', produkty: ['napojMigd', 'mleczkoKok', 'jaja'] },
+    { nazwa: 'Makarony', produkty: ['makaronPeln', 'makaronCiec'] },
+    { nazwa: 'Orzechy, kasze, strączki, oliwa', produkty: ['pesto', 'slonecznik', 'dynia', 'chia', 'ryz', 'komosa', 'kaszaGryc', 'soczCzerw', 'oliwki', 'soczZiel', 'ciecierzyca', 'orzWloskie', 'nerkowce', 'oliwa'] },
+    { nazwa: 'Przyprawy', produkty: ['sol', 'pieprz', 'pieprzCytr', 'kumin', 'kurkuma'] },
+  ];
   const MAPA = {
-    wersja: 1,
+    wersja: 2,
     sklepy: [
-      { id: 'lidl', nazwa: 'Lidl', dzialy: ['puszki', 'warzywa', 'inne', 'zbozowe', 'pieczywo', 'mieso', 'ryby', 'nabial', 'mrozone', 'napoje', 'makarony', 'bakalie', 'tluszcze', 'przyprawy'] },
-      { id: 'biedronka', nazwa: 'Biedronka', dzialy: ['puszki', 'bakalie', 'zbozowe', 'tluszcze', 'warzywa', 'inne', 'pieczywo', 'mieso', 'ryby', 'nabial', 'mrozone', 'napoje', 'makarony', 'przyprawy'] },
+      { id: 'lidl', nazwa: 'Lidl', alejki: ALEJKI },
+      // Układu Biedronki jeszcze nie znamy – na razie ta sama kolejność.
+      { id: 'biedronka', nazwa: 'Biedronka', alejki: ALEJKI },
     ],
   };
 
