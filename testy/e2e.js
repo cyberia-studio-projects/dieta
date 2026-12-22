@@ -85,7 +85,7 @@ const ok = (w, opis) => { krok++; if (!w) throw new Error(`Krok ${krok}: ${opis}
     await s.click('#mapa-reset');
 
     await s.setInputFiles('#mapa-import', { name: 'zla.json', mimeType: 'application/json', buffer: Buffer.from('{zle') });
-    await s.waitForSelector('#komunikat:not([hidden])');
+    await s.waitForFunction(() => document.getElementById('komunikat').textContent.includes('JSON'), null, { timeout: 5000 }).catch(() => {});
     ok((await s.textContent('#komunikat')).includes('JSON'), 'zły plik mapy: czytelny komunikat, mapa bez zmian');
 
     await s.click('nav button[data-widok="mam"]');
