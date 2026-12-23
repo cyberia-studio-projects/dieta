@@ -1,5 +1,11 @@
 # Dieta – postęp prac i decyzje
 
+## 23.12.2026 – zjedzone porcje, widoczny zapis (wersja dieta-v3)
+- Gotowanie → Pudełka: przy każdym posiłku „zostało X z N”, przycisk „zjedzone −1” i „cofnij”. Nagłówek sekcji pokazuje, ile porcji zostało łącznie.
+- W nagłówku apki: „✓ zapisano GG:MM” po każdej zmianie (zapis w localStorage, od razu). Przełączanie zakładek niczego nie kasuje.
+- „Nowe zakupy” zeruje też zjedzone porcje.
+- Test: zapis z poprzedniej wersji (ustawienia, odhaczenia, zapasy, zmiany produktów) przechodzi przez aktualizację bez zmian.
+
 ## 22.12.2026 – trasa jak w „plan 1.4”, wszystko w Lidlu (wersja dieta-v2)
 - Uwaga: lista nie była ułożona tak, jak chodzisz po sklepie (działy wg rodzaju produktu, w środku alfabetycznie).
 - Mapa w wersji 2: sklep → alejki → produkty w kolejności. Startowa kolejność alejek i produktów przepisana z „Na 7 dni, plan 1.4” (Zakupy Dieta 2024.md). To, co tam było w sekcji „Biedra”, jest teraz ostatnią alejką Lidla.

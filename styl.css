@@ -59,3 +59,12 @@ ol.dzialy details summary { cursor: pointer; padding: .15rem 0; }
 ol.dzialy details summary span { display: inline-block; min-width: 12rem; }
 ol.produkty { padding-left: 1.4rem; margin: .2rem 0 .5rem; font-size: .9rem; color: var(--szary); }
 ol.produkty li span { min-width: 11rem; }
+.zapis { float: right; font-size: .72rem; font-weight: 400; opacity: .85; margin-top: .35rem; }
+.zapis.blad { color: #ffd2d2; opacity: 1; }
+.pudelko .porcje { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin: .3rem 0; }
+.pudelko .porcje b { margin-right: auto; }
+.pudelko .porcje button { font: inherit; font-size: .9rem; padding: .5rem .8rem; border-radius: 8px; border: 1px solid var(--ziel); background: #fff; color: var(--ziel); cursor: pointer; }
+.pudelko .porcje button[data-akcja=zjedz] { background: var(--ziel); color: #fff; }
+.pudelko .porcje button:disabled { opacity: .35; cursor: default; }
+.pudelko.zjedzone h3, .pudelko.zjedzone b { opacity: .5; text-decoration: line-through; }
+.pudelko details summary { cursor: pointer; color: var(--szary); font-size: .85rem; }

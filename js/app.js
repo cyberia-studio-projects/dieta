@@ -1,6 +1,6 @@
 /* app.js – interfejs: ustawienia, lista zakupów, plan, gotowanie, mapa sklepów. */
 (function () {
-  const WERSJA_APLIKACJI = 'dieta-v2';
+  const WERSJA_APLIKACJI = 'dieta-v3';
   const D = window.DANE, G = window.Generator, M = window.Magazyn;
   let stan = M.wczytaj();
   let wynik = null;
@@ -21,7 +21,11 @@
   }
 
   function zapisz() {
-    if (!M.zapisz(stan)) pokaz('Nie udało się zapisać w przeglądarce (brak miejsca?).');
+    const ok = M.zapisz(stan);
+    if (!ok) pokaz('Nie udało się zapisać w przeglądarce (brak miejsca?).');
+    const z = $('#zapis');
+    z.textContent = ok ? `✓ zapisano ${new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}` : '⚠ nie zapisano';
+    z.classList.toggle('blad', !ok);
   }
 
   function pokaz(tekst) {
@@ -204,11 +208,19 @@
     } else {
       html += '<p class="uwaga">Tryb bez gotowania – nic nie gotujesz.</p>';
     }
-    html += '<h2>Pudełka – co idzie do jednej porcji</h2>';
+    const zostalo = wynik.posilki.reduce((a, g) => a + Math.max(0, g.porcje - (stan.zjedzone[g.posilek.id] || 0)), 0);
+    const wszystkich = wynik.posilki.reduce((a, g) => a + g.porcje, 0);
+    html += `<h2>Pudełka – zostało ${zostalo} z ${wszystkich} porcji</h2><p class="drobne">Po zjedzeniu porcji kliknij „zjedzone”. Pomyłka? „Cofnij”. Zapisuje się od razu na tym urządzeniu.</p>`;
     for (const g of wynik.posilki) {
-      html += `<div class="karta"><h3>${esc(g.posilek.nazwa)} <small>× ${g.porcje}</small></h3><ul class="skladniki">`;
+      const zjedzone = Math.min(g.porcje, stan.zjedzone[g.posilek.id] || 0);
+      const reszta = g.porcje - zjedzone;
+      html += `<div class="karta pudelko${reszta ? '' : ' zjedzone'}" data-posilek="${esc(g.posilek.id)}"><h3>${esc(g.posilek.nazwa)}</h3>
+        <div class="porcje"><b>zostało ${reszta} z ${g.porcje}</b>
+          <button data-akcja="zjedz" ${reszta ? '' : 'disabled'}>zjedzone −1</button>
+          <button data-akcja="cofnij" ${zjedzone ? '' : 'disabled'}>cofnij</button></div>
+        <details><summary>Skład jednej porcji</summary><ul class="skladniki">`;
       for (const [id, gr] of Object.entries(g.skladniki)) html += `<li><span>${esc(P[id].nazwa)}</span><span>${esc(fmtG(gr / g.porcje))}${esc(szt(id, gr / g.porcje))}</span></li>`;
-      html += '</ul></div>';
+      html += '</ul></details></div>';
     }
     $('#w-gotowanie').innerHTML = html;
   }
@@ -301,7 +313,18 @@
       if (akcja.dataset.akcja === 'wroc') { delete stan.nieMa[id]; zapisz(); rysujListe(); }
       if (akcja.dataset.akcja === 'szczegoly') szczegoly(id);
     });
-    $('#nowe-zakupy').addEventListener('click', () => { stan.kupione = {}; stan.nieMa = {}; zapisz(); rysujListe(); pokaz('Lista gotowa na nowe zakupy.'); });
+    $('#nowe-zakupy').addEventListener('click', () => { stan.kupione = {}; stan.nieMa = {}; stan.zjedzone = {}; zapisz(); odswiez(); pokaz('Lista gotowa na nowe zakupy (odhaczenia i zjedzone porcje wyzerowane).'); });
+    $('#w-gotowanie').addEventListener('click', e => {
+      const b = e.target.closest('button[data-akcja]');
+      const karta = e.target.closest('[data-posilek]');
+      if (!b || !karta) return;
+      const id = karta.dataset.posilek;
+      const g = wynik.posilki.find(x => x.posilek.id === id);
+      const teraz = Math.min(g.porcje, stan.zjedzone[id] || 0);
+      const nowe = b.dataset.akcja === 'zjedz' ? Math.min(g.porcje, teraz + 1) : Math.max(0, teraz - 1);
+      if (nowe) stan.zjedzone[id] = nowe; else delete stan.zjedzone[id];
+      zapisz(); rysujGotowanie();
+    });
 
     $('#w-mam').addEventListener('change', e => {
       const li = e.target.closest('[data-id]');

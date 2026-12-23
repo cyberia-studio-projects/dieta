@@ -27,6 +27,15 @@ const ok = (w, opis) => { krok++; if (!w) throw new Error(`Krok ${krok}: ${opis}
   s.on('pageerror', e => bledy.push(e.message));
   s.on('console', m => { if (m.type() === 'error') bledy.push(m.text()); });
   try {
+    // Zapis z poprzedniej wersji (np. w trakcie zakupów) musi przetrwać aktualizację.
+    const stary = { ustawienia: { dni: 4, kcal: 2600, gotowanie: 'wszystko', rozpiska: 'jeden', dzienStart: 1, zamiany: {} }, kupione: { cebula: true }, nieMa: {}, zapasy: { oliwa: 'wszystko' }, sklepProduktu: {}, produktyZmiany: {}, mapa: null };
+    await s.goto(adres + 'manifest.webmanifest');
+    await s.evaluate(z => localStorage.setItem('dieta.v1', JSON.stringify(z)), stary);
+    await s.goto(adres);
+    await s.waitForSelector('.pozycja');
+    ok(await s.inputValue('#u-dni') === '4' && await s.inputValue('#u-kcal') === '2600' && await s.isChecked('.pozycja[data-id="cebula"] input[type=checkbox]'), 'zapis z poprzedniej wersji zostaje po aktualizacji');
+    await s.goto(adres + 'manifest.webmanifest');
+    await s.evaluate(() => localStorage.clear());
     await s.goto(adres);
     await s.waitForSelector('.pozycja');
     ok(await s.inputValue('#u-kcal') === '2500', 'domyślnie 2500 kcal i 5 dni');
@@ -62,6 +71,18 @@ const ok = (w, opis) => { krok++; if (!w) throw new Error(`Krok ${krok}: ${opis}
 
     await s.click('nav button[data-widok="gotowanie"]');
     ok(await s.locator('#w-gotowanie .karta').count() >= 3, 'zakładka Gotowanie pokazuje posiłki');
+    const pudelko = s.locator('#w-gotowanie .pudelko').first();
+    const przed2 = await pudelko.locator('.porcje b').textContent();
+    await pudelko.locator('button[data-akcja="zjedz"]').click();
+    ok((await s.locator('#w-gotowanie .pudelko').first().locator('.porcje b').textContent()) !== przed2, 'zjedzona porcja odejmuje się');
+    ok((await s.textContent('#zapis')).includes('zapisano'), 'widać, że zapisano');
+    await s.click('nav button[data-widok="lista"]'); await s.click('nav button[data-widok="plan"]');
+    await s.reload(); await s.waitForSelector('.pozycja');
+    await s.click('nav button[data-widok="gotowanie"]');
+    const po2 = await s.locator('#w-gotowanie .pudelko').first().locator('.porcje b').textContent();
+    ok(po2 !== przed2, 'zjedzone przetrwa zmianę zakładek i przeładowanie: ' + po2);
+    await s.locator('#w-gotowanie .pudelko').first().locator('button[data-akcja="cofnij"]').click();
+    ok((await s.locator('#w-gotowanie .pudelko').first().locator('.porcje b').textContent()) === przed2, 'cofnij przywraca porcję');
 
     await s.click('nav button[data-widok="sklepy"]');
     const alejka = n => s.locator('#mapa .karta').nth(0).locator('ol.dzialy > li').nth(n);

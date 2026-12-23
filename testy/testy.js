@@ -153,6 +153,12 @@
     const st = M.napraw({ mam: { oliwa: true, sol: false }, zapasy: { cebula: '200', zle: -5, x: 'abc' } });
     ok(st.zapasy.oliwa === 'wszystko' && st.zapasy.sol === 0 && st.zapasy.cebula === 200 && !('zle' in st.zapasy) && !('x' in st.zapasy), 'zapasy');
     ok(M.poprawnaMapa(D.MAPA));
+    const zj = M.napraw({ zjedzone: { 'wt-s': 1, zle: -1, x: 'a', y: 1.5 } }).zjedzone;
+    ok(zj['wt-s'] === 1 && Object.keys(zj).length === 1, 'zjedzone');
+    // Zapis z wersji sprzed „zjedzonych” – nic nie ginie.
+    const stary = { ustawienia: { dni: 4, kcal: 2600, gotowanie: 'czesciowe', rozpiska: 'jeden', dzienStart: 1, zamiany: { '1-kolacja': 'sr-k' } }, kupione: { pomidor: true }, nieMa: { dorsz: true }, zapasy: { cebula: 200, oliwa: 'wszystko' }, sklepProduktu: {}, produktyZmiany: { skyr: { opak: 140 } }, mapa: null };
+    const po = M.napraw(JSON.parse(JSON.stringify(stary)));
+    for (const k of Object.keys(stary)) ok(JSON.stringify(po[k]) === JSON.stringify(stary[k]), `stary zapis: ${k} zachowane`);
     ok(!M.poprawnaMapa({ wersja: 1, sklepy: [{ id: 'lidl', nazwa: 'Lidl', dzialy: ['nabial'] }] }), 'stara mapa odrzucona');
   });
 

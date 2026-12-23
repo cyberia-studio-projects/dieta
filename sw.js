@@ -1,7 +1,7 @@
 /* sw.js – service worker: zapamiętuje pliki aplikacji, żeby lista działała w sklepie bez zasięgu.
    Przy każdej zmianie plików podbij WERSJA (test-spojnosci.js pilnuje, żeby
    WERSJA = WERSJA_APLIKACJI z js/app.js, a PLIKI zawierały każdy skrypt i styl z index.html). */
-const WERSJA = 'dieta-v2';
+const WERSJA = 'dieta-v3';
 const PLIKI = ['./', 'index.html', 'styl.css', 'manifest.webmanifest', 'ikona.svg',
   'js/dane.js', 'js/generator.js', 'js/magazyn.js', 'js/app.js'];
 const ADRESY = new Set(PLIKI.map(p => new URL(p, self.location).href));

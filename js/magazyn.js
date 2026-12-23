@@ -8,6 +8,7 @@
     return {
       ustawienia: { dni: 5, kcal: 2500, gotowanie: 'wszystko', rozpiska: 'jeden', dzienStart: 0, zamiany: {} },
       kupione: {},        // produkt → true (odhaczone na tych zakupach)
+      zjedzone: {},       // id posiłku → ile porcji już zjedzonych (z tych zakupów)
       nieMa: {},          // produkt → true (nie było w Lidlu, szukam w Biedronce)
       zapasy: {},         // produkt → gramy albo 'wszystko' (inwentaryzacja: co już mam w domu)
       sklepProduktu: {},  // produkt → id sklepu (stałe przypisanie)
@@ -29,10 +30,16 @@
     u.zamiany = obiekt(u.zamiany);
     return {
       ustawienia: u,
-      kupione: obiekt(s.kupione), nieMa: obiekt(s.nieMa), zapasy: zapasy(s),
+      kupione: obiekt(s.kupione), nieMa: obiekt(s.nieMa), zapasy: zapasy(s), zjedzone: liczby(s.zjedzone),
       sklepProduktu: obiekt(s.sklepProduktu), produktyZmiany: obiekt(s.produktyZmiany),
       mapa: poprawnaMapa(s.mapa) ? s.mapa : null,
     };
+  }
+
+  function liczby(z) {
+    const wynik = {};
+    if (z && typeof z === 'object' && !Array.isArray(z)) for (const [id, v] of Object.entries(z)) if (Number.isInteger(v) && v > 0 && v < 100) wynik[id] = v;
+    return wynik;
   }
 
   function zapasy(s) {
